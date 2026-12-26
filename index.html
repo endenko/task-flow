@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Quản lý công việc Kanban</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-emoji">📋</span> <span>TaskFlow</span></div>
+    <div class="topbar-stats" id="topbarStats"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="dashboard">📊 Tổng quan</button>
+    <button class="tab" data-view="board">🗂️ Board</button>
+    <button class="tab" data-view="add">➕ Thêm task</button>
+  </nav>
+
+  <main class="content">
+    <!-- Dashboard -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <h2>🔥 Độ ưu tiên</h2>
+          <div id="priorityStats"></div>
+        </div>
+        <div class="card">
+          <h2>📂 Theo danh mục</h2>
+          <div id="categoryStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Board -->
+    <section class="view" id="view-board">
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Tìm theo tiêu đề / ghi chú...">
+        <select id="priorityFilter">
+          <option value="">Tất cả độ ưu tiên</option>
+          <option value="high">🔥 Cao</option>
+          <option value="medium">⚡ Trung bình</option>
+          <option value="low">🌱 Thấp</option>
+        </select>
+        <select id="categoryFilter"><option value="">Tất cả danh mục</option></select>
+        <select id="sortBy">
+          <option value="dueDate">Hạn gần nhất</option>
+          <option value="priority">Độ ưu tiên</option>
+          <option value="createdAt">Tạo mới</option>
+          <option value="updatedAt">Cập nhật</option>
+        </select>
+      </div>
+      <div class="kanban" id="kanbanBoard">
+        <div class="kanban-col" data-status="todo">
+          <div class="kanban-col-head"><span class="kc-dot todo"></span> Cần làm <span class="kc-count" id="count-todo">0</span></div>
+          <div class="kanban-col-body" data-status="todo"></div>
+        </div>
+        <div class="kanban-col" data-status="doing">
+          <div class="kanban-col-head"><span class="kc-dot doing"></span> Đang làm <span class="kc-count" id="count-doing">0</span></div>
+          <div class="kanban-col-body" data-status="doing"></div>
+        </div>
+        <div class="kanban-col" data-status="done">
+          <div class="kanban-col-head"><span class="kc-dot done"></span> Hoàn thành <span class="kc-count" id="count-done">0</span></div>
+          <div class="kanban-col-body" data-status="done"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add / Edit -->
+    <section class="view" id="view-add">
+      <div class="card">
+        <h2 id="formTitle">➕ Thêm công việc</h2>
+        <form id="taskForm">
+          <label>Tiêu đề
+            <input id="fTitle" type="text" placeholder="VD: Hoàn thành MVP" required maxlength="200">
+          </label>
+          <div class="form-row">
+            <label>Độ ưu tiên
+              <select id="fPriority">
+                <option value="low">🌱 Thấp</option>
+                <option value="medium">⚡ Trung bình</option>
+                <option value="high">🔥 Cao</option>
+              </select>
+            </label>
+            <label>Danh mục
+              <select id="fCategory"></select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Deadline
+              <input id="fDueDate" type="date">
+            </label>
+            <label>Trạng thái
+              <select id="fStatus">
+                <option value="todo">Cần làm</option>
+                <option value="doing">Đang làm</option>
+                <option value="done">Hoàn thành</option>
+              </select>
+            </label>
+          </div>
+          <label>Ghi chú
+            <textarea id="fNotes" rows="3" placeholder="Ghi chú thêm..." maxlength="400"></textarea>
+          </label>
+          <fieldset class="subtask-box">
+            <legend>Subtasks (<span id="subtaskCount">0</span>/12)</legend>
+            <ul id="subtaskList"></ul>
+            <div class="subtask-add">
+              <input id="fSubtask" type="text" placeholder="Viết subtask rồi Enter..." maxlength="120">
+              <button type="button" class="btn-mini" id="btnAddSubtask">+ Thêm</button>
+            </div>
+          </fieldset>
+          <div class="form-actions">
+            <button class="btn-primary" type="submit">Lưu công việc</button>
+            <button type="button" class="btn-ghost" id="btnCancelEdit" style="display:none">Hủy</button>
+            <button type="button" class="btn-danger" id="btnDelete" style="display:none">🗑️ Xóa</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">TaskFlow · Quản lý công việc — lưu trên máy bạn</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

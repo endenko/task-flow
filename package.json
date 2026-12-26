@@ -1,0 +1,11 @@
+{
+  "name": "task-flow",
+  "version": "1.0.0",
+  "description": "TaskFlow — kanban task manager with subtasks, priorities and due dates (0-dep vanilla JS)",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/" },
+  "author": "user",
+  "license": "MIT",
+  "keywords": ["kanban", "tasks", "productivity", "vanilla"]
+}
