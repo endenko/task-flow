@@ -243,3 +243,32 @@ export function deleteSubtask(state, taskId, subtaskId) {
 export function allCategories(state) {
   return [...new Set([...(state?.tasks || []).map(t => t.category)])].sort();
 }
+
+// ---------- v2: due-soon + export ----------
+export function dueSoon(state, days = 7) {
+  const today = new Date();
+  const day = d => new Date(d);
+  return (state?.tasks || []).filter(t => {
+    if (!t.dueDate || t.status === 'done') return false;
+    const d = day(t.dueDate);
+    const diff = Math.round((d - today) / 86400000);
+    return diff <= days;
+  }).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+}
+
+export function exportTasksMarkdown(state) {
+  const tasks = [...(state?.tasks || [])].sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+  if (!tasks.length) return '';
+  const lines = ['# 📋 TaskFlow — Export', '', `> ${tasks.length} công việc · ${new Date().toLocaleString('vi-VN')}`, '', '---', ''];
+  for (const t of tasks) {
+    const checklist = t.subtasks.map(s => `- [${s.done ? 'x' : ' '}] ${s.text}`).join('\n');
+    lines.push(`## ${t.status === 'done' ? '✅' : t.priority === 'high' ? '🔥' : '▫️'} ${t.title}`);
+    lines.push('');
+    lines.push(`- 🏷️ ${t.category || '—'} · ${PRIORITY_LABELS[t.priority] || t.priority} · ${STATUS_LABELS[t.status] || t.status}`);
+    if (t.dueDate) lines.push(`- 📅 ${t.dueDate}`);
+    if (t.notes) lines.push('', t.notes);
+    if (checklist) lines.push('', checklist);
+    lines.push('', '---', '');
+  }
+  return lines.join('\n');
+}

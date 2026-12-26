@@ -99,3 +99,26 @@ label select:focus, label input:focus, label textarea:focus { outline: none; bor
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1d2340; color: #d8d9ff; padding: 12px 22px; border-radius: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 @media (max-width: 640px) { .tabs { width: 100%; } .tab { flex: 1; text-align: center; padding: 9px 6px; font-size: 0.8rem; } .form-row { grid-template-columns: 1fr; } .toolbar { grid-template-columns: 1fr; } }
+
+/* ===== v2 ===== */
+.topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-export-all { font-size: 0.82rem; padding: 8px 16px; white-space: nowrap; }
+.dashboard-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 980px) { .dashboard-grid { grid-template-columns: 1fr; } }
+.due-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; border-bottom: 1px dashed #e2d5f5; }
+.due-row:last-child { border-bottom: none; }
+.due-row:hover { background: #efeaff; }
+.due-row.overdue { background: #fde8e8; }
+.due-title { font-weight: 700; font-size: 0.88rem; flex: 1; }
+.due-badge { font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.due-badge.overdue { background: #dc2626; color: #fff; }
+.due-badge.today { background: #f59e0b; color: #fff; }
+.due-badge.soon { background: #e0e7ff; color: #4338ca; }
+.task-actions { position: absolute; top: 10px; right: 10px; }
+.task-card .complete-btn { border: none; background: #f1f5ff; border-radius: 50%; width: 26px; height: 26px; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.15s ease; }
+.task-card .complete-btn:hover { transform: scale(1.15); background: #dcfce7; }
+.task-card.done .complete-btn { background: #dcfce7; color: #15803d; }
+.task-card { position: relative; }
+.task-card.done { opacity: 0.75; }
+.task-card.done .task-title { text-decoration: line-through; }
+.subtask-line { display: flex; align-items: center; gap: 8px; }

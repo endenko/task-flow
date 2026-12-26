@@ -209,3 +209,46 @@ test('seed data structure', () => {
   assert.ok(SEED_TASKS.length >= 6);
   assert.ok(SEED_TASKS.every(t => t.title));
 });
+
+import { dueSoon, exportTasksMarkdown } from '../js/utils.js';
+
+test('dueSoon returns overdue + due within N days, done excluded', () => {
+  const today = dateStr();
+  const s = { tasks: [
+    { id: 'a', title: 'Overdue', status: 'todo', dueDate: dateStr(addDays(today, -2)) },
+    { id: 'b', title: 'Today', status: 'todo', dueDate: today },
+    { id: 'c', title: 'Soon', status: 'doing', dueDate: dateStr(addDays(today, 5)) },
+    { id: 'd', title: 'Far', status: 'todo', dueDate: dateStr(addDays(today, 30)) },
+    { id: 'e', title: 'Done', status: 'done', dueDate: today },
+    { id: 'f', title: 'NoDue', status: 'todo', dueDate: '' },
+  ]};
+  const out = dueSoon(s, 7);
+  const ids = out.map(t => t.id);
+  assert.deepEqual(ids, ['a', 'b', 'c']);
+});
+
+test('exportTasksMarkdown produces doc with all tasks', () => {
+  const s = { tasks: [
+    { id: 'a', title: 'Alpha', status: 'todo', priority: 'high', category: 'Dự án', dueDate: '2026-12-30', notes: '', subtasks: [{ id: 's1', text: 'step 1', done: false }] },
+    { id: 'b', title: 'Beta', status: 'done', priority: 'low', category: 'Cá nhân', dueDate: '', notes: 'some notes', subtasks: [] },
+  ]};
+  const md = exportTasksMarkdown(s);
+  assert.ok(md.includes('TaskFlow'));
+  assert.ok(md.includes('Alpha'));
+  assert.ok(md.includes('Beta'));
+  assert.ok(md.includes('- [ ] step 1'));
+  assert.ok(md.includes('some notes'));
+});
+
+test('exportTasksMarkdown empty', () => {
+  assert.equal(exportTasksMarkdown({ tasks: [] }), '');
+});
+
+test('dueSoon sort by dueDate asc', () => {
+  const t = dateStr();
+  const s = { tasks: [
+    { id: 'a', title: 'Late', status: 'todo', dueDate: dateStr(addDays(t, 6)) },
+    { id: 'b', title: 'Soon', status: 'todo', dueDate: dateStr(addDays(t, 1)) },
+  ]};
+  assert.equal(dueSoon(s, 7)[0].id, 'b');
+});

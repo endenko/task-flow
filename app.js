@@ -4,7 +4,7 @@ import {
   CATEGORIES, normalizeState, taskCount, statusCounts, stats, subtaskProgress,
   sortTasks, filterTasks, byCategory, byPriority, addTask, updateTask, deleteTask,
   setStatus, toggleSubtask, addSubtask, deleteSubtask, allCategories,
-  dueLabel, isOverdue, dateStr, genId,
+  dueLabel, isOverdue, isDueToday, dateStr, addDays, genId, dueSoon, exportTasksMarkdown,
 } from './js/utils.js';
 import { SEED_TASKS } from './js/data.js';
 
@@ -79,6 +79,24 @@ function renderDashboard() {
   $('categoryStats').innerHTML = entries.length
     ? entries.map(([c, count]) => `<div class="mini-row"><span>📂 ${escapeHtml(c)}</span><span class="mini-pill">${count}</span></div>`).join('')
     : '<div class="empty">Chưa có danh mục</div>';
+
+  // v2: soon-due / overdue panel
+  const soon = dueSoon(state, 7).slice(0, 6);
+  $('dueSoonPanel').innerHTML = soon.length
+    ? soon.map(t => {
+        const over = isOverdue(t.dueDate);
+        const today = isDueToday(t.dueDate);
+        const badgeClass = over ? 'overdue' : today ? 'today' : 'soon';
+        const badgeText = over ? 'QUÁ HẠN' : today ? 'HÔM NAY' : dueLabel(t.dueDate);
+        return `<div class="due-row ${over ? 'overdue' : ''}" data-id="${t.id}">
+          <div class="due-title">${escapeHtml(t.title)}</div>
+          <span class="due-badge ${badgeClass}">${badgeText}</span>
+        </div>`;
+      }).join('')
+    : '<div class="empty">Không có công việc trong 7 ngày tới 🎉</div>';
+  $('dueSoonPanel').querySelectorAll('.due-row').forEach(el => {
+    el.addEventListener('click', () => openEdit(el.dataset.id));
+  });
 }
 
 function priorityIcon(p) {
@@ -125,11 +143,26 @@ function renderBoard() {
 
     body.querySelectorAll('.task-card').forEach(card => {
       card.addEventListener('dragstart', e => {
+        if (e.target.closest('[data-action]')) { e.preventDefault(); return; }
         e.dataTransfer.setData('text/plain', card.dataset.id);
         card.classList.add('dragging');
       });
       card.addEventListener('dragend', () => card.classList.remove('dragging'));
-      card.addEventListener('click', () => openEdit(card.dataset.id));
+      card.addEventListener('click', e => {
+        const act = e.target.closest('[data-action]');
+        if (act) {
+          e.stopPropagation();
+          const taskId = card.dataset.id;
+          const current = state.tasks.find(x => x.id === taskId);
+          if (!current) return;
+          state = setStatus(state, taskId, current.status === 'done' ? 'todo' : 'done');
+          save();
+          renderBoard();
+          toast(current.status === 'done' ? 'Đã bỏ hoàn thành 📋' : 'Đã hoàn thành ✅');
+          return;
+        }
+        openEdit(card.dataset.id);
+      });
     });
   }
 }
@@ -139,8 +172,10 @@ function renderTaskCard(t) {
   const due = dueLabel(t.dueDate);
   const overdue = t.dueDate && t.status !== 'done' && isOverdue(t.dueDate);
   const subDone = t.subtasks.filter(s => s.done).length;
+  const isDone = t.status === 'done';
   return `
-    <div class="task-card" draggable="true" data-id="${t.id}">
+    <div class="task-card ${isDone ? 'done' : ''}" draggable="true" data-id="${t.id}">
+      <button class="complete-btn" data-action="toggle-done" title="${isDone ? 'Bỏ hoàn thành' : 'Hoàn thành'}">${isDone ? '✓' : '○'}</button>
       <div class="task-title">${escapeHtml(t.title)}</div>
       <div class="task-meta">
         <span class="task-priority ${t.priority}">${PRIORITY_LABELS[t.priority]}</span>
@@ -262,6 +297,25 @@ function deleteTaskClick() {
   setView('board');
 }
 
+function downloadMarkdown(filename, content) {
+  const blob = new Blob([content], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportAll() {
+  const md = exportTasksMarkdown(state);
+  if (!md) { toast('Không có công việc nào để xuất'); return; }
+  downloadMarkdown(`task-flow-export-${new Date().toISOString().slice(0, 10)}.md`, md);
+  toast('Đã xuất toàn bộ 📤');
+}
+
 function populateForms() {
   $('fCategory').innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 }
@@ -284,5 +338,6 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnDelete').addEventListener('click', deleteTaskClick);
   $('btnAddSubtask').addEventListener('click', addSubtaskFromInput);
   $('fSubtask').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSubtaskFromInput(); } });
+  $('btnExport').addEventListener('click', exportAll);
   renderDashboard();
 });
